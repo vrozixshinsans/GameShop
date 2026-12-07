@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vrozix Store | Toko Game Digital</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    <!-- Google Fonts: Inter & Rajdhani -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        vrozix: {
+                            bg: '#0b0e14',
+                            card: '#131722',
+                            hover: '#1a202e',
+                            border: '#222938',
+                            purple: '#8b5cf6',
+                            cyan: '#06b6d4',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b0e14;
+            color: #f1f5f9;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0e14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #222938;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8b5cf6;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col selection:bg-vrozix-purple selection:text-white">
+
+    <!-- ========================================== -->
+    <!-- NAVBAR SEDERHANA                           -->
+    <!-- ========================================== -->
+    <header class="sticky top-0 z-40 bg-vrozix-bg/85 backdrop-blur-md border-b border-vrozix-border">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            
+            <!-- Brand Logo -->
+            <a href="#" onclick="resetFilter(); return false;" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-vrozix-purple to-vrozix-cyan flex items-center justify-center text-white shadow-lg">
+                    <i data-lucide="gamepad-2" class="w-5 h-5"></i>
+                </div>
+                <span class="font-display font-bold text-2xl tracking-wide text-white">
+                    VROZIX <span class="text-vrozix-cyan">STORE</span>
+                </span>
+            </a>
+
+            <!-- Search Bar -->
+            <div class="order-3 md:order-2 w-full md:w-80 relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input 
+                    type="text" 
+                    id="search-input"
+                    oninput="handleSearch(this.value)"
+                    placeholder="Cari nama produk..." 
+                    class="w-full bg-vrozix-card border border-vrozix-border focus:border-vrozix-cyan rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-slate-500 focus:outline-none transition-colors"
+                >
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="order-2 md:order-3 flex items-center gap-2">
+                <button id="btn-add-product" onclick="openProductModal()" class="hidden px-3.5 py-2 rounded-xl bg-gradient-to-r from-vrozix-purple to-vrozix-cyan hover:opacity-90 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-md">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Tambah Produk</span>
+                </button>
+
+                <button id="btn-auth-action" onclick="handleAuthButtonClick()" class="px-3 py-2 rounded-xl bg-vrozix-card hover:bg-vrozix-hover border border-vrozix-border text-slate-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
+                    <i data-lucide="log-in" class="w-4 h-4 text-vrozix-cyan"></i>
+                    <span id="auth-label">Masuk / Daftar</span>
+                </button>
+
+                <button onclick="toggleCartDrawer(true)" class="relative p-2.5 rounded-xl bg-vrozix-card hover:bg-vrozix-hover border border-vrozix-border text-slate-200 transition-colors cursor-pointer" title="Keranjang Belanja">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                    <span id="cart-badge" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-vrozix-cyan text-slate-950 text-[11px] font-bold flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- KONTEN UTAMA                               -->
+    <!-- ========================================== -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+
+        <!-- Minimalist Store Header Banner -->
+        <section class="rounded-2xl bg-gradient-to-r from-vrozix-card via-[#171d2b] to-vrozix-card border border-vrozix-border p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div class="space-y-2 max-w-xl">
+                <span class="inline-block px-2.5 py-1 rounded-md bg-vrozix-purple/15 text-purple-300 border border-vrozix-purple/30 text-xs font-semibold">
+                    Etalase Toko Digital
+                </span>
+                <h1 class="font-display font-bold text-3xl sm:text-4xl text-white">
+                    Selamat Datang di Vrozix Store
+                </h1>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    Kelola dan tampilkan daftar game jualanmu sendiri dengan tampilan yang bersih dan modern. Login sebagai admin untuk menambah atau mengubah katalog.
+                </p>
+            </div>
+            <div class="shrink-0">
+                <button id="btn-banner-add" onclick="handleBannerAction()" class="px-5 py-3 rounded-xl bg-vrozix-bg hover:bg-vrozix-hover border border-vrozix-cyan/40 text-vrozix-cyan text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span id="banner-btn-text">Login untuk Isi Katalog</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Category Filter Bar -->
+        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div id="category-pills" class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+                <!-- Kategori dirender oleh JavaScript -->
+            </div>
+            <span id="catalog-count" class="text-xs text-slate-400 font-medium">0 Produk</span>
+        </section>
+
+        <!-- Product Grid -->
+        <section>
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                <!-- Kartu Produk dirender oleh JavaScript -->
+            </div>
+
+            <!-- Empty State (Saat Katalog Kosong) -->
+            <div id="empty-catalog" class="py-16 px-4 text-center rounded-2xl bg-vrozix-card/50 border border-dashed border-vrozix-border">
+                <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-vrozix-card border border-vrozix-border flex items-center justify-center text-slate-400">
+                    <i data-lucide="package-open" class="w-7 h-7"></i>
+                </div>
+                <h2 class="text-lg font-bold text-white">Belum ada produk di katalog</h2>
+                <p class="text-sm text-slate-400 mt-1 max-w-md mx-auto">
+                    Etalase toko masih kosong. Tambahkan game atau produk digital pertamamu sekarang.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- FOOTER                                     -->
+    <!-- ========================================== -->
+    <footer class="border-t border-vrozix-border py-6 mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <span class="font-display font-bold text-sm text-slate-300">VROZIX STORE</span>
+            <span>© 2026 Vrozix Store. Semua hak cipta dilindungi.</span>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- MODAL: LOGIN ADMIN                         -->
+    <!-- ========================================== -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+        <div class="bg-vrozix-card border border-vrozix-border rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-vrozix-border flex items-center justify-between">
+                <h3 id="auth-title" class="font-display font-bold text-xl text-white">Masuk</h3>
+                <button onclick="closeLoginModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="login-form" onsubmit="submitAuth(event)" class="p-5 space-y-4">
+                <div class="flex gap-2">
+                    <button type="button" data-mode="user" onclick="setAuthMode('user')" class="auth-tab flex-1 py-2 rounded-xl border border-vrozix-border text-xs font-semibold text-slate-300 cursor-pointer">Masuk</button>
+                    <button type="button" data-mode="daftar" onclick="setAuthMode('daftar')" class="auth-tab flex-1 py-2 rounded-xl border border-vrozix-border text-xs font-semibold text-slate-300 cursor-pointer">Daftar</button>
+                    <button type="button" data-mode="admin" onclick="setAuthMode('admin')" class="auth-tab flex-1 py-2 rounded-xl border border-vrozix-border text-xs font-semibold text-slate-300 cursor-pointer">Admin</button>
+                </div>
+                <div id="name-field" class="hidden">
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Nama Lengkap</label>
+                    <input type="text" id="register-name" autocomplete="name" class="w-full bg-vrozix-bg border border-vrozix-border focus:border-vrozix-cyan rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Email</label>
+                    <input type="email" id="login-email" required placeholder="nama@email.com" class="w-full bg-vrozix-bg border border-vrozix-border focus:border-vrozix-cyan rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-vrozix-bg border border-vrozix-border focus:border-vrozix-cyan rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                </div>
+                <button type="button" id="btn-forgot" onclick="forgotPassword()" class="text-xs text-vrozix-cyan hover:underline cursor-pointer">Lupa password?</button>
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeLoginModal()" class="px-4 py-2.5 rounded-xl bg-vrozix-bg hover:bg-white/5 border border-vrozix-border text-xs font-semibold text-slate-300 cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" id="auth-submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-vrozix-purple to-vrozix-cyan text-white text-xs font-bold hover:opacity-90 cursor-pointer">
+                        Masuk
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: TAMBAH / EDIT PRODUK                -->
+    <!-- ========================================== -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+        <div class="bg-vrozix-card border border-vrozix-border rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-vrozix-border flex items-center justify-between">
+                <h3 id="modal-form-title" class="font-display font-bold text-xl text-white">Tambah Produk Game</h3>
+                <button onclick="closeProductModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="product-form" onsubmit="saveProduct(event)" class="p-5 space-y-4">
+                <input type="hidden" id="prod-id">
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Nama Produk *</label>
+                    <input type="text" id="prod-title" required placeholder="Contoh: Cyber Drift 2099" class="w-full bg-vrozix-bg border border-vrozix-border focus:border-vrozix-cyan rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Kategori / Genre *</label>
+                        <select id="prod-genre" class="w-full bg-vrozix-bg border border-vrozix-border focus:border-vrozix-cyan rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none">
+                            <option value="Free Fire">Free Fire</option>
+                            <option value="Valorant">Valorant</option>
+                            <option value="Mobile Legend">Mobile Legend</option>
+                            <option value="PUBG">PUBG</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Harga (Rp) *</label>
+                        <input type="number" id="prod-price" required min="0" step="1000" placeholder="150000" class="w-full bg-vrozix-bg border border-vrozix-border focus:border-vrozix-cyan rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Diskon % (Opsional)</label>
+                        <input type="number" id="prod-discount" min="0" max="99" placeholder="0" class="w-full bg-vrozix-bg border border-vrozix-border focus:border-vrozix-cyan rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">URL Cover (Opsional)</label>
+                        <input type="url" id="prod-image" placeholder="https://..." class="w-full bg-vrozix-bg border border-vrozix-border focus:border-vrozix-cyan rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Deskripsi Singkat</label>
+                    <textarea id="prod-desc" rows="2" placeholder="Keterangan singkat tentang game atau edisi..." class="w-full bg-vrozix-bg border border-vrozix-border focus:border-vrozix-cyan rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none resize-none"></textarea>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeProductModal()" class="px-4 py-2.5 rounded-xl bg-vrozix-bg hover:bg-white/5 border border-vrozix-border text-xs font-semibold text-slate-300 cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-vrozix-purple to-vrozix-cyan text-white text-xs font-bold hover:opacity-90 cursor-pointer">
+                        Simpan Produk
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SLIDE-OVER DRAWER: KERANJANG BELANJA       -->
+    <!-- ========================================== -->
+    <div id="cart-backdrop" onclick="toggleCartDrawer(false)" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-xs"></div>
+
+    <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-vrozix-card border-l border-vrozix-border shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="px-5 py-4 border-b border-vrozix-border flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i data-lucide="shopping-cart" class="w-5 h-5 text-vrozix-cyan"></i>
+                <h2 class="font-display font-bold text-xl text-white">Keranjang Belanja</h2>
+            </div>
+            <button onclick="toggleCartDrawer(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-white cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Daftar Item Keranjang -->
+        <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-3">
+            <!-- Dirender oleh JS -->
+        </div>
+
+        <!-- Footer Keranjang & Checkout -->
+        <div id="cart-footer" class="hidden p-5 border-t border-vrozix-border bg-vrozix-bg space-y-4">
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-slate-400">Total Pembayaran</span>
+                <span id="cart-total" class="font-display font-bold text-2xl text-vrozix-cyan">Rp 0</span>
+            </div>
+            <button onclick="checkoutOrder()" class="w-full py-3 rounded-xl bg-gradient-to-r from-vrozix-purple to-vrozix-cyan hover:opacity-90 text-white text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span>Checkout Sekarang</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ========================================== -->
+    <!-- TOAST NOTIFIKASI                           -->
+    <!-- ========================================== -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ========================================== -->
+    <!-- FIREBASE & JAVASCRIPT LOGIC                -->
+    <!-- ========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            sendEmailVerification,
+            sendPasswordResetEmail,
+            updateProfile,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            setDoc,
+            deleteDoc,
+            onSnapshot,
+            query,
+            orderBy
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // --- 1. KONFIGURASI FIREBASE ---
+        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+        const firebaseConfig = {
+            apiKey: "AIzaSyBwX1LdeBvuWP9TB0oUFYkh0GmaD5cj0GI",
+            authDomain: "vrozixshop.firebaseapp.com",
+            projectId: "vrozixshop",
+            storageBucket: "vrozixshop.firebasestorage.app",
+            messagingSenderId: "968218564877",
+            appId: "1:968218564877:web:b90d7188151ec295a3b844",
+            measurementId: "G-4EENZ98PG6"
+        };
+
+        const ADMIN_EMAIL = "vrozixshinsan@gmail.com"; // Samakan dengan email admin di Firestore Rules
+        const STORAGE_KEY = "vrozix_store_products_v1";
+
+        const isFirebaseConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("GANTI_");
+
+        let app = null;
+        let auth = null;
+        let db = null;
+
+        if (isFirebaseConfigured) {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+        }
+
+        // --- 2. STATE ---
+        let products = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        let cart = [];
+        let selectedCategory = 'Semua';
+        let searchQuery = '';
+        let currentUser = null;
+        let unsubscribeProducts = null;
+
+        const categories = ['Semua', 'Free Fire', 'Valorant', 'Mobile Legend', 'PUBG'];
+        const fallbackGradients = [
+            'linear-gradient(135deg, #311068 0%, #0891b2 100%)',
+            'linear-gradient(135deg, #1e1b4b 0%, #7c3aed 100%)',
+            'linear-gradient(135deg, #0f172a 0%, #0284c7 100%)',
+            'linear-gradient(135deg, #3b0764 0%, #db2777 100%)'
+        ];
+
+        function isAdminUser() {
+            if (!isFirebaseConfigured) return true; // Mode lokal sebelum Firebase diisi
+            return Boolean(currentUser && currentUser.emailVerified && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+        }
+
+        // --- 3. INISIALISASI ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            updateAdminUI();
+            renderProducts();
+            updateCartUI();
+            lucide.createIcons();
+
+            if (isFirebaseConfigured) {
+                subscribeFirestoreProducts();
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user && user.emailVerified ? user : null;
+                    updateAdminUI();
+                    renderProducts();
+                });
+            }
+        });
+
+        function subscribeFirestoreProducts() {
+            if (unsubscribeProducts) unsubscribeProducts();
+            const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
+            unsubscribeProducts = onSnapshot(q, (snapshot) => {
+                products = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderProducts();
+                updateCartUI();
+            }, (error) => {
+                console.error("Firestore read error:", error);
+                showToast("Gagal memuat katalog dari Firestore.");
+            });
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+        }
+
+        function formatRupiah(angka) {
+            return 'Rp ' + Math.round(angka).toLocaleString('id-ID');
+        }
+
+        function getDiscountedPrice(product) {
+            const disc = Number(product.discount) || 0;
+            return product.price * (1 - disc / 100);
+        }
+
+        function updateAdminUI() {
+            const addBtn = document.getElementById('btn-add-product');
+            const bannerText = document.getElementById('banner-btn-text');
+            const authLabel = document.getElementById('auth-label');
+            const admin = isAdminUser();
+
+            if (admin) {
+                addBtn.classList.remove('hidden');
+                bannerText.textContent = 'Isi Katalog TOP UP';
+            } else {
+                addBtn.classList.add('hidden');
+                bannerText.textContent = currentUser ? 'Lihat Katalog' : 'Masuk / Daftar';
+            }
+
+            if (isFirebaseConfigured && currentUser) {
+                authLabel.textContent = `Logout (${currentUser.displayName || currentUser.email})`;
+            } else {
+                authLabel.textContent = 'Masuk / Daftar';
+            }
+            lucide.createIcons();
+        }
+
+        // --- 4. AUTH ADMIN ---
+        function handleAuthButtonClick() {
+            if (!isFirebaseConfigured) {
+                showToast("Isi firebaseConfig terlebih dahulu untuk mengaktifkan Login Admin.");
+                return;
+            }
+            if (currentUser) {
+                signOut(auth).then(() => {
+                    showToast("Berhasil logout.");
+                }).catch((err) => {
+                    console.error(err);
+                    showToast("Gagal logout.");
+                });
+            } else {
+                openLoginModal();
+            }
+        }
+
+        function handleBannerAction() {
+            if (isAdminUser()) {
+                openProductModal();
+            } else if (currentUser) {
+                document.getElementById('product-grid').scrollIntoView({ behavior: 'smooth' });
+            } else {
+                handleAuthButtonClick();
+            }
+        }
+
+        function openLoginModal() {
+            const modal = document.getElementById('login-modal');
+            document.getElementById('login-form').reset();
+            setAuthMode('user');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLoginModal() {
+            const modal = document.getElementById('login-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        let authMode = 'user';
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            const daftar = mode === 'daftar';
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                tab.classList.toggle('bg-vrozix-purple', tab.dataset.mode === mode);
+            });
+            document.getElementById('auth-title').textContent = { user: 'Masuk', daftar: 'Daftar Akun Baru', admin: 'Login Admin' }[mode];
+            document.getElementById('auth-submit').textContent = daftar ? 'Daftar' : 'Masuk';
+            document.getElementById('name-field').classList.toggle('hidden', !daftar);
+            document.getElementById('register-name').required = daftar;
+            document.getElementById('btn-forgot').classList.toggle('hidden', daftar);
+            const password = document.getElementById('login-password');
+            password.autocomplete = daftar ? 'new-password' : 'current-password';
+            if (daftar) password.minLength = 8;
+            else password.removeAttribute('minlength');
+        }
+
+        async function submitAuth(event) {
+            event.preventDefault();
+            const name = document.getElementById('register-name').value.trim();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const button = document.getElementById('auth-submit');
+            if (authMode === 'daftar' && !name) return showToast("Nama wajib diisi.");
+            button.disabled = true;
+
+            try {
+                if (authMode === 'daftar') {
+                    const { user } = await createUserWithEmailAndPassword(auth, email, password);
+                    await updateProfile(user, { displayName: name });
+                    await sendEmailVerification(user);
+                    await signOut(auth);
+                    document.getElementById('login-form').reset();
+                    setAuthMode('user');
+                    showToast("Akun dibuat. Cek email (juga folder spam) untuk verifikasi, lalu masuk.");
+                    return;
+                }
+                const { user } = await signInWithEmailAndPassword(auth, email, password);
+                if (!user.emailVerified) {
+                    await sendEmailVerification(user);
+                    await signOut(auth);
+                    showToast("Email belum diverifikasi. Tautan verifikasi dikirim ulang.");
+                } else if (authMode === 'admin' && user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+                    await signOut(auth);
+                    showToast("Akun ini bukan admin.");
+                } else {
+                    closeLoginModal();
+                    showToast("Login berhasil!");
+                }
+            } catch (error) {
+                console.error(error);
+                const messages = {
+                    'auth/invalid-credential': 'Email atau password salah.',
+                    'auth/email-already-in-use': 'Email sudah terdaftar. Silakan masuk.',
+                    'auth/weak-password': 'Password terlalu lemah.',
+                    'auth/too-many-requests': 'Terlalu banyak percobaan. Coba lagi nanti.'
+                };
+                showToast(messages[error.code] || `Gagal: ${error.code || error.message}`);
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function forgotPassword() {
+            const email = document.getElementById('login-email').value.trim();
+            if (!email) return showToast("Isi email terlebih dahulu.");
+            try {
+                await sendPasswordResetEmail(auth, email);
+                showToast("Jika email terdaftar, tautan atur ulang sudah dikirim.");
+            } catch (error) {
+                console.error(error);
+                showToast("Gagal mengirim tautan atur ulang.");
+            }
+        }
+
+        // --- 5. FILTER & PENCARIAN ---
+        function renderCategories() {
+            const container = document.getElementById('category-pills');
+            container.innerHTML = categories.map(cat => {
+                const active = selectedCategory === cat;
+                return `
+                    <button onclick="selectCategory('${cat}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                        active 
+                        ? 'bg-vrozix-purple text-white' 
+                        : 'bg-vrozix-card text-slate-400 hover:text-white border border-vrozix-border'
+                    }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            selectedCategory = cat;
+            renderCategories();
+            renderProducts();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val.trim().toLowerCase();
+            renderProducts();
+        }
+
+        function resetFilter() {
+            selectedCategory = 'Semua';
+            searchQuery = '';
+            document.getElementById('search-input').value = '';
+            renderCategories();
+            renderProducts();
+        }
+
+        // --- 6. RENDER KATALOG PRODUK ---
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            const emptyState = document.getElementById('empty-catalog');
+            const countLabel = document.getElementById('catalog-count');
+            const admin = isAdminUser();
+
+            const filtered = products.filter(p => {
+                const matchCat = selectedCategory === 'Semua' || p.genre === selectedCategory;
+                const matchSearch = !searchQuery
+                    || p.title.toLowerCase().includes(searchQuery)
+                    || p.genre.toLowerCase().includes(searchQuery)
+                    || (p.desc && p.desc.toLowerCase().includes(searchQuery));
+                return matchCat && matchSearch;
+            });
+
+            countLabel.textContent = `${filtered.length} Produk`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map((item, index) => {
+                const finalPrice = getDiscountedPrice(item);
+                const hasDiscount = Number(item.discount) > 0;
+                const bgStyle = fallbackGradients[index % fallbackGradients.length];
+
+                return `
+                    <div class="group bg-vrozix-card hover:bg-vrozix-hover border border-vrozix-border rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-200">
+                        <div>
+                            <!-- Cover / Thumbnail -->
+                            <div class="relative h-40 w-full overflow-hidden flex items-center justify-center" style="background: ${bgStyle}">
+                                <i data-lucide="package" class="w-12 h-12 text-white/40"></i>
+
+                                ${item.image ? `
+                                    <img src="${item.image}" alt="${item.title}"
+                                        referrerpolicy="no-referrer" loading="lazy"
+                                        onerror="this.remove()"
+                                        class="absolute inset-0 w-full h-full object-cover">
+                                ` : ''}
+
+                                ${hasDiscount ? `
+                                    <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 font-bold text-xs">
+                                        -${item.discount}%
+                                    </span>
+                                ` : ''}
+
+                                ${admin ? `
+                                    <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5 opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <button onclick="openProductModal('${item.id}')" class="p-1.5 rounded-lg bg-vrozix-bg/85 hover:bg-vrozix-purple text-white border border-white/10 cursor-pointer" title="Edit Produk">
+                                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                        <button onclick="deleteProduct('${item.id}')" class="p-1.5 rounded-lg bg-vrozix-bg/85 hover:bg-red-600 text-white border border-white/10 cursor-pointer" title="Hapus Produk">
+                                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+                                ` : ''}
+                            </div>
+
+                            <!-- Info Produk -->
+                            <div class="p-4 space-y-1.5">
+                                <span class="text-[11px] font-semibold text-vrozix-cyan uppercase tracking-wider">${item.genre}</span>
+                                <h3 class="font-display font-bold text-xl text-white line-clamp-1">${item.title}</h3>
+                                <p class="text-xs text-slate-400 line-clamp-2 min-h-[32px]">
+                                    ${item.desc || 'Produk digital resmi Vrozix Store.'}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Harga & Tombol Keranjang -->
+                        <div class="p-4 pt-3 border-t border-vrozix-border/60 flex items-center justify-between gap-2">
+                            <div>
+                                ${hasDiscount ? `<span class="block text-[11px] text-slate-500 line-through">${formatRupiah(item.price)}</span>` : ''}
+                                <span class="font-display font-bold text-lg text-white">${item.price == 0 ? 'Gratis' : formatRupiah(finalPrice)}</span>
+                            </div>
+
+                            <button onclick="addToCart('${item.id}')" class="px-3.5 py-2 rounded-xl bg-vrozix-purple hover:bg-purple-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
+                                <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
+                                <span>Beli</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // --- 7. TAMBAH, EDIT & HAPUS PRODUK ---
+        function openProductModal(editId = null) {
+            if (!isAdminUser()) {
+                showToast("Hanya admin yang dapat mengelola produk.");
+                return;
+            }
+            const modal = document.getElementById('product-modal');
+            const form = document.getElementById('product-form');
+            const modalTitle = document.getElementById('modal-form-title');
+            form.reset();
+
+            if (editId) {
+                const item = products.find(p => p.id === editId);
+                if (item) {
+                    modalTitle.textContent = 'Edit Produk Game';
+                    document.getElementById('prod-id').value = item.id;
+                    document.getElementById('prod-title').value = item.title;
+                    document.getElementById('prod-genre').value = item.genre;
+                    document.getElementById('prod-price').value = item.price;
+                    document.getElementById('prod-discount').value = item.discount || '';
+                    document.getElementById('prod-image').value = item.image || '';
+                    document.getElementById('prod-desc').value = item.desc || '';
+                }
+            } else {
+                modalTitle.textContent = 'Tambah Produk Game';
+                document.getElementById('prod-id').value = '';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('product-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function saveProduct(event) {
+            event.preventDefault();
+            if (!isAdminUser()) {
+                showToast("Akses ditolak: Anda bukan admin.");
+                return;
+            }
+
+            const existingId = document.getElementById('prod-id').value;
+            const id = existingId || ('game_' + Date.now());
+            const existingItem = existingId ? products.find(p => p.id === existingId) : null;
+
+            const payload = {
+                title: document.getElementById('prod-title').value.trim(),
+                genre: document.getElementById('prod-genre').value,
+                price: Number(document.getElementById('prod-price').value) || 0,
+                discount: Number(document.getElementById('prod-discount').value) || 0,
+                image: document.getElementById('prod-image').value.trim(),
+                desc: document.getElementById('prod-desc').value.trim(),
+                createdAt: existingItem?.createdAt || Date.now()
+            };
+
+            if (isFirebaseConfigured) {
+                try {
+                    await setDoc(doc(db, "products", id), payload);
+                    showToast(existingId ? `"${payload.title}" berhasil diperbarui.` : `"${payload.title}" ditambahkan ke Firestore!`);
+                    closeProductModal();
+                } catch (error) {
+                    console.error(error);
+                    showToast("Gagal menyimpan ke Firestore. Cek aturan keamanan atau login admin.");
+                }
+            } else {
+                if (existingId) {
+                    const idx = products.findIndex(p => p.id === existingId);
+                    if (idx !== -1) products[idx] = { id, ...payload };
+                    showToast(`"${payload.title}" berhasil diperbarui.`);
+                } else {
+                    products.unshift({ id, ...payload });
+                    showToast(`"${payload.title}" ditambahkan ke etalase!`);
+                }
+                saveToLocalStorage();
+                renderProducts();
+                updateCartUI();
+                closeProductModal();
+            }
+        }
+
+        async function deleteProduct(id) {
+            if (!isAdminUser()) {
+                showToast("Akses ditolak: Anda bukan admin.");
+                return;
+            }
+            const target = products.find(p => p.id === id);
+
+            if (isFirebaseConfigured) {
+                try {
+                    await deleteDoc(doc(db, "products", id));
+                    cart = cart.filter(c => c.productId !== id);
+                    updateCartUI();
+                    if (target) showToast(`"${target.title}" dihapus dari Firestore.`);
+                } catch (error) {
+                    console.error(error);
+                    showToast("Gagal menghapus produk dari Firestore.");
+                }
+            } else {
+                products = products.filter(p => p.id !== id);
+                cart = cart.filter(c => c.productId !== id);
+                saveToLocalStorage();
+                renderProducts();
+                updateCartUI();
+                if (target) showToast(`"${target.title}" dihapus dari katalog.`);
+            }
+        }
+
+        // --- 8. KERANJANG BELANJA & CHECKOUT ---
+        function toggleCartDrawer(open) {
+            const backdrop = document.getElementById('cart-backdrop');
+            const drawer = document.getElementById('cart-drawer');
+            if (open) {
+                backdrop.classList.remove('hidden');
+                drawer.classList.remove('translate-x-full');
+                updateCartUI();
+            } else {
+                backdrop.classList.add('hidden');
+                drawer.classList.add('translate-x-full');
+            }
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = cart.find(c => c.productId === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ productId, qty: 1 });
+            }
+
+            updateCartUI();
+            showToast(`"${product.title}" masuk ke keranjang.`);
+        }
+
+        function changeCartQty(productId, delta) {
+            const item = cart.find(c => c.productId === productId);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(c => c.productId !== productId);
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const badge = document.getElementById('cart-badge');
+            const container = document.getElementById('cart-items');
+            const footer = document.getElementById('cart-footer');
+            const totalEl = document.getElementById('cart-total');
+
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            badge.textContent = totalItems;
+
+            if (cart.length === 0) {
+                footer.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-400">
+                        <i data-lucide="shopping-bag" class="w-10 h-10 mb-3 text-slate-600"></i>
+                        <p class="text-sm font-semibold text-white">Keranjang masih kosong</p>
+                        <p class="text-xs mt-1">Pilih game dari katalog untuk mulai berbelanja.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            footer.classList.remove('hidden');
+            let grandTotal = 0;
+
+            container.innerHTML = cart.map(cItem => {
+                const product = products.find(p => p.id === cItem.productId);
+                if (!product) return '';
+                const unitPrice = getDiscountedPrice(product);
+                const subtotal = unitPrice * cItem.qty;
+                grandTotal += subtotal;
+
+                return `
+                    <div class="p-3.5 rounded-xl bg-vrozix-bg border border-vrozix-border flex items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <h4 class="text-sm font-bold text-white truncate">${product.title}</h4>
+                            <p class="text-xs text-vrozix-cyan font-semibold mt-0.5">${formatRupiah(unitPrice)}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeCartQty('${product.id}', -1)" class="w-7 h-7 rounded-lg bg-vrozix-card hover:bg-white/10 border border-vrozix-border text-white text-xs flex items-center justify-center cursor-pointer">-</button>
+                            <span class="text-xs font-bold w-5 text-center">${cItem.qty}</span>
+                            <button onclick="changeCartQty('${product.id}', 1)" class="w-7 h-7 rounded-lg bg-vrozix-card hover:bg-white/10 border border-vrozix-border text-white text-xs flex items-center justify-center cursor-pointer">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            totalEl.textContent = formatRupiah(grandTotal);
+            lucide.createIcons();
+        }
+
+        function checkoutOrder() {
+            if (cart.length === 0) return;
+            cart = [];
+            updateCartUI();
+            toggleCartDrawer(false);
+            showToast('Pesanan berhasil diproses! Terima kasih telah berbelanja di Vrozix Store.');
+        }
+
+        // --- 9. TOAST NOTIFIKASI ---
+        function showToast(message) {
+            const box = document.getElementById('toast-box');
+            const toast = document.createElement('div');
+            toast.className = 'px-4 py-3 rounded-xl bg-vrozix-card border border-vrozix-cyan/40 text-white text-xs font-medium shadow-xl transition-all duration-300';
+            toast.textContent = message;
+            box.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Expose fungsi ke window agar event inline HTML (onclick, oninput, onsubmit) dapat memanggilnya
+        Object.assign(window, {
+            resetFilter,
+            handleSearch,
+            selectCategory,
+            handleAuthButtonClick,
+            handleBannerAction,
+            openLoginModal,
+            closeLoginModal,
+            setAuthMode,
+            submitAuth,
+            forgotPassword,
+            openProductModal,
+            closeProductModal,
+            saveProduct,
+            deleteProduct,
+            toggleCartDrawer,
+            addToCart,
+            changeCartQty,
+            checkoutOrder
+        });
+    </script>
+</body>
+</html>

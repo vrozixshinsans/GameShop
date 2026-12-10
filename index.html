@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+     <!DOCTYPE html>
     <html lang="id" class="dark">
     <head>
         <meta charset="UTF-8">
@@ -200,8 +200,12 @@
                         <label class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
                         <div class="relative">
                             <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-vrozix-bg border border-vrozix-border focus:border-vrozix-cyan rounded-xl px-3.5 py-2.5 pr-10 text-sm text-white focus:outline-none">
-                            <button type="button" onclick="togglePasswordVisibility('login-password', this)" tabindex="-1" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer">
-                                <i data-lucide="eye" class="w-4 h-4 pointer-events-none"></i>
+                            <button type="button" onclick="togglePasswordVisibility('login-password', this)" aria-label="Tampilkan password" class="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 hover:text-white cursor-pointer">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                    <line class="eye-slash hidden" x1="4" y1="4" x2="20" y2="20"/>
+                                </svg>
                             </button>
                         </div>
                     </div>
@@ -500,20 +504,15 @@
 
             function togglePasswordVisibility(inputId, button) {
                 const input = document.getElementById(inputId);
-                const isHidden = input.type === 'password';
-                input.type = isHidden ? 'text' : 'password';
-                button.innerHTML = `<i data-lucide="${isHidden ? 'eye-off' : 'eye'}" class="w-4 h-4 pointer-events-none"></i>`;
-                lucide.createIcons();
+                const show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                button.querySelector('.eye-slash').classList.toggle('hidden', !show);
             }
 
             function resetPasswordVisibility(inputId) {
                 const input = document.getElementById(inputId);
                 input.type = 'password';
-                const button = input.nextElementSibling;
-                if (button) {
-                    button.innerHTML = `<i data-lucide="eye" class="w-4 h-4 pointer-events-none"></i>`;
-                    lucide.createIcons(); // <-- tambahkan baris ini
-                }
+                input.nextElementSibling.querySelector('.eye-slash').classList.add('hidden');
             }
 
             function closeLoginModal() {
